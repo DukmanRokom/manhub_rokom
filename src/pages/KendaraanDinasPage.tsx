@@ -425,7 +425,7 @@ export default function KendaraanDinasPage() {
                         <Typography variant="caption" sx={{ color: 'text.secondary' }}>{row.jammulaipeminjaman} s/d {row.estimasijamkembali}</Typography>
                       </Box>
                     </TableCell>
-                    <TableCell sx={{ fontSize: '0.85rem', maxWidth: 200, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <TableCell sx={{ fontSize: '0.85rem', minWidth: 200, maxWidth: 350, wordBreak: 'break-word', whiteSpace: 'normal', lineHeight: 1.5 }}>
                       {row.agendakegiatan}
                     </TableCell>
                   </TableRow>
