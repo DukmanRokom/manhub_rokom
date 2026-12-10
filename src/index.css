@@ -137,4 +137,21 @@ body {
   border-radius: 3px;
 }
 
+/* --- SEAMLESS MARQUEE ANIMATION --- */
+@keyframes marqueeLoop {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: marqueeLoop 28s linear infinite;
+}
+
 

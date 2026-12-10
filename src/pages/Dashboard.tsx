@@ -63,6 +63,7 @@ import { formatCurrency } from '../utils/format';
 import bannerPeople from '../assets/banner_people.png';
 import bannerPeople2 from '../assets/banner_people 2.png';
 import TetrisLoading from '../components/TetrisLoading';
+import IntegrityMarquee from '../components/IntegrityMarquee';
 
 const serviceCards = [
   {
@@ -249,6 +250,9 @@ export default function Dashboard() {
 
   return (
     <Box>
+      {/* ─── INTEGRITY MARQUEE ─── */}
+      <IntegrityMarquee />
+
       {/* ─── HERO SECTION ─── */}
       <Box
         sx={{
