@@ -30,8 +30,8 @@ function MarqueeSequence({ ariaHidden = false }: { ariaHidden?: boolean }) {
             component="span"
             sx={{
               fontSize: { xs: '0.82rem', md: '0.88rem' },
-              fontWeight: 600,
-              color: '#006b63',
+              fontWeight: 700,
+              color: '#c62828',
               letterSpacing: '0.01em',
             }}
           >
@@ -44,7 +44,7 @@ function MarqueeSequence({ ariaHidden = false }: { ariaHidden?: boolean }) {
               width: 6,
               height: 6,
               borderRadius: '50%',
-              backgroundColor: '#00b8ac',
+              backgroundColor: '#ef4444',
               display: 'inline-block',
               flexShrink: 0,
             }}
@@ -68,9 +68,9 @@ export default function IntegrityMarquee() {
         px: { xs: 1.5, md: 2 },
         py: 1.1,
         borderRadius: 2.5,
-        background: 'linear-gradient(90deg, #e4f6f5 0%, #f0fafa 50%, #e4f6f5 100%)',
-        border: '1px solid rgba(0, 184, 172, 0.28)',
-        boxShadow: '0 2px 10px rgba(0, 107, 99, 0.06)',
+        background: 'linear-gradient(90deg, #fff5f5 0%, #fef2f2 50%, #fff5f5 100%)',
+        border: '1px solid rgba(220, 38, 38, 0.24)',
+        boxShadow: '0 2px 12px rgba(185, 28, 28, 0.08)',
         display: 'flex',
         alignItems: 'center',
         gap: 1.5,
@@ -82,13 +82,13 @@ export default function IntegrityMarquee() {
           width: 28,
           height: 28,
           borderRadius: '8px',
-          background: 'linear-gradient(135deg, #006b63 0%, #00b8ac 100%)',
+          background: 'linear-gradient(135deg, #b91c1c 0%, #ef4444 100%)',
           color: '#ffffff',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           flexShrink: 0,
-          boxShadow: '0 2px 6px rgba(0, 107, 99, 0.2)',
+          boxShadow: '0 2px 6px rgba(185, 28, 28, 0.25)',
         }}
       >
         <VerifiedUserIcon sx={{ fontSize: 17 }} />
