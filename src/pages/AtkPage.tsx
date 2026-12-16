@@ -32,7 +32,7 @@ import { googleSheetsService, AtkMasterData, AtkRequest, AtkRequestItem } from '
 import TetrisLoading from '../components/TetrisLoading';
 
 const NAMA_PEMOHON = [
-  'ABDUL SURYADI', 'ACHMAD SYAUKI', 'AJI MUHAWARMAN, ST, MKM', 'ALDI RAHMANDA PUTRA',
+  'ACHMAD SYAUKI', 'AJI MUHAWARMAN, ST, MKM', 'ALDI RAHMANDA PUTRA',
   'ALDO PUTRA MEIZAHNI', 'ANDINI PURWISIWI, S.I.Kom', 'ARIESHA WIDIPUSPITA, S.IP',
   'AWALLOKITA MAYANGSARI, SKM', 'AYU ISWATI HANDAYANI, SST.Pa', 'BENY HARI NUGROHO, S.E.',
   'BIMOSAKTI SABILI MEDITERANIO, S.S.I.', 'CHASTITY YIZLIA PHILADELVIA, S.I.Kom.',
@@ -51,7 +51,7 @@ const NAMA_PEMOHON = [
   'LELEN EFRITA, SE', 'LILI KARTIKA SARI HRP, A.Md.Keb', 'LUAY, S.Sos', 'MARTIN GINTING',
   'MAULIANA ASRI, S.Sos', 'MOCHAMAD AGUNG WAHYUDIN, S.Kom', 'MOCHAMAD NUR PRASETYO',
   'MOHAMAD IRSYAD, S.E.', 'MUHAMAD HATA', 'MUHAMMAD LUTFHI WALIYUDDIN, S.TP.', 'MULI YADI, S.E',
-  'MURSILAWATI, S.I.Kom', 'MUSTIKA FATMAWATI, S.I.P', 'NANI INDRIANA, SKM., MKM', 'NIDA KHAIRANI',
+  'MURSILAWATI, S.I.Kom', 'MUSTIKA FATMAWATI, S.I.P', 'NIDA KHAIRANI',
   'NOVELIA VERONICA PUTRI, A.Md.', 'NURFATA ALIEM PRABOWO, S.Kom', 'NURUZ ZAMAN, SHI', 'NUSIRWAN, SS',
   'OKTO RUSDIANTO, ST', 'PRASTIWI HANDAYANI, SKM, MKM', 'PRAWITO, SKM, MM', 'QONITA RIZKA MARLI, S.Sos',
   'RAGIL ROMLY, S.I.Kom. M.I.Kom', 'REIZA MUHAMMAD IQBAL, A.Md', 'RESTY KIANTINI, SKM, M.Kes',
@@ -72,18 +72,18 @@ const UNIT_KERJA = [
 const EMPTY_ITEM: AtkRequestItem = { namabarang: '', kodebarang: '', jumlah: 1, satuan: '' };
 
 // Separate component for each ATK item row for better state stability
-const AtkItemRow = memo(({ 
-  index, 
-  item, 
-  atkMaster, 
-  onChange, 
-  onRemove, 
-  isLast, 
-  onAdd 
-}: { 
-  index: number; 
-  item: AtkRequestItem; 
-  atkMaster: AtkMasterData[]; 
+const AtkItemRow = memo(({
+  index,
+  item,
+  atkMaster,
+  onChange,
+  onRemove,
+  isLast,
+  onAdd
+}: {
+  index: number;
+  item: AtkRequestItem;
+  atkMaster: AtkMasterData[];
   onChange: (index: number, field: keyof AtkRequestItem, value: any) => void;
   onRemove: (index: number) => void;
   isLast: boolean;
@@ -95,12 +95,12 @@ const AtkItemRow = memo(({
         <Autocomplete
           options={atkMaster}
           getOptionLabel={(option) => option.namabarang || ''}
-          isOptionEqualToValue={(option, value) => 
+          isOptionEqualToValue={(option, value) =>
             option.kodebarang === value.kodebarang || option.namabarang === value.namabarang
           }
           // Stability fix: compute value correctly and handle nulls
-          value={atkMaster.find(m => 
-            (m.kodebarang && m.kodebarang === item.kodebarang) || 
+          value={atkMaster.find(m =>
+            (m.kodebarang && m.kodebarang === item.kodebarang) ||
             (m.namabarang && m.namabarang === item.namabarang)
           ) || null}
           onChange={(_, newValue) => {
@@ -137,18 +137,18 @@ const AtkItemRow = memo(({
       <Grid item xs={3} md={2} sx={{ pt: '10px !important' }}>
         <Box sx={{ display: 'flex', gap: 1 }}>
           <Tooltip title="Hapus Baris">
-            <IconButton 
-              color="error" 
+            <IconButton
+              color="error"
               onClick={() => onRemove(index)}
-              // Don't disable if it's the only one, but logic prevents it
+            // Don't disable if it's the only one, but logic prevents it
             >
               <DeleteIcon />
             </IconButton>
           </Tooltip>
           {isLast && (
             <Tooltip title="Tambah Baris">
-              <IconButton 
-                color="primary" 
+              <IconButton
+                color="primary"
                 onClick={onAdd}
                 sx={{ border: '1px dashed primary.main' }}
               >
@@ -167,7 +167,7 @@ export default function AtkPage() {
   const [requests, setRequests] = useState<AtkRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  
+
   const [namapemohon, setNamapemohon] = useState('');
   const [unitkerja, setUnitkerja] = useState('');
   const [keterangan, setKeterangan] = useState('');
