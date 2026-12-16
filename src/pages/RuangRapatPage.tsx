@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Box,
   Typography,
@@ -29,6 +29,8 @@ import GroupsIcon from '@mui/icons-material/Groups';
 import SendIcon from '@mui/icons-material/Send';
 import { googleSheetsService, RoomBooking } from '../services/googleSheets';
 import TetrisLoading from '../components/TetrisLoading';
+import TablePaginationBar from '../components/TablePaginationBar';
+import { parseDateTimeMs } from '../utils/format';
 
 const RUANGAN_LIST = [
   { id: 'ruang_rapat_A', name: 'Ruang Rapat A', capacity: '10 Orang', color: '#1a73e8' },
@@ -88,6 +90,8 @@ export default function RuangRapatPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [now, setNow] = useState(new Date());
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [form, setForm] = useState<RoomBooking>(INITIAL_FORM_STATE);
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' as 'success' | 'error' });
 
@@ -96,12 +100,35 @@ export default function RuangRapatPage() {
     try {
       const data = await googleSheetsService.getRoomBookings();
       setBookings(data);
+      setPage(0);
     } catch (error) {
       console.error('Failed to fetch room bookings:', error);
     } finally {
       setLoading(false);
     }
   };
+
+  const sortedBookings = useMemo(() => {
+    return [...bookings].sort((a, b) => {
+      const startDiff =
+        parseDateTimeMs(a.tanggal, a.jammulai) -
+        parseDateTimeMs(b.tanggal, b.jammulai);
+      if (startDiff !== 0) return startDiff;
+      return (
+        parseDateTimeMs(a.tanggal, a.jamselesai) -
+        parseDateTimeMs(b.tanggal, b.jamselesai)
+      );
+    });
+  }, [bookings]);
+
+  const totalPages = rowsPerPage === -1 ? 1 : Math.max(1, Math.ceil(sortedBookings.length / rowsPerPage));
+  const safePage = Math.min(page, totalPages - 1);
+  const startIndex = rowsPerPage === -1 ? 0 : safePage * rowsPerPage;
+
+  const paginatedBookings = useMemo(() => {
+    if (rowsPerPage === -1) return sortedBookings;
+    return sortedBookings.slice(startIndex, startIndex + rowsPerPage);
+  }, [sortedBookings, rowsPerPage, startIndex]);
 
   useEffect(() => {
     fetchBookings();
@@ -419,15 +446,15 @@ export default function RuangRapatPage() {
                     <TetrisLoading
                       size="sm"
                       title="Sinkronisasi Riwayat Peminjaman..."
-                      subtitle="Memuat 10 peminjaman ruang rapat terkini"
+                      subtitle="Memuat riwayat peminjaman ruang rapat"
                     />
                   </TableCell>
                 </TableRow>
-              ) : bookings.length === 0 ? (
+              ) : sortedBookings.length === 0 ? (
                 <TableRow><TableCell colSpan={4} align="center">Belum ada data peminjaman.</TableCell></TableRow>
               ) : (
-                [...bookings].reverse().slice(0, 10).map((b, i) => (
-                  <TableRow key={i} hover>
+                paginatedBookings.map((b, i) => (
+                  <TableRow key={`${b.ruangan}-${b.tanggal}-${b.jammulai}-${startIndex + i}`} hover>
                     <TableCell sx={{ fontWeight: 600 }}>{b.ruangan}</TableCell>
                     <TableCell>
                       <Typography variant="body2" sx={{ fontWeight: 600 }}>{b.tanggal}</Typography>
@@ -437,12 +464,20 @@ export default function RuangRapatPage() {
                       <Typography variant="body2">{b.namapemohon}</Typography>
                       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{b.unitkerja}</Typography>
                     </TableCell>
-                    <TableCell sx={{ maxWidth: 250 }}>{b.agenda}</TableCell>
+                    <TableCell sx={{ maxWidth: 320, wordBreak: 'break-word', whiteSpace: 'normal', lineHeight: 1.5 }}>{b.agenda}</TableCell>
                   </TableRow>
                 ))
               )}
             </TableBody>
           </Table>
+          <TablePaginationBar
+            totalItems={sortedBookings.length}
+            page={safePage}
+            rowsPerPage={rowsPerPage}
+            itemLabel="peminjaman"
+            onPageChange={setPage}
+            onRowsPerPageChange={setRowsPerPage}
+          />
         </TableContainer>
       </Box>
 
