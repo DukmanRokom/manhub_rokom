@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Box,
   Typography,
@@ -21,7 +21,6 @@ import {
   Paper,
   Chip,
 } from '@mui/material';
-import { useEffect } from 'react';
 import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
 import PersonIcon from '@mui/icons-material/Person';
 import MapIcon from '@mui/icons-material/Map';
@@ -29,6 +28,8 @@ import EventIcon from '@mui/icons-material/Event';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import SendIcon from '@mui/icons-material/Send';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore';
+import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 import { googleSheetsService, VehicleRequest } from '../services/googleSheets';
 import TetrisLoading from '../components/TetrisLoading';
 
@@ -86,11 +87,51 @@ const INITIAL_STATE: VehicleRequest = {
   agendakegiatan: '',
 };
 
+const parseDateTimeMs = (dateStr: string, timeStr?: string): number => {
+  if (!dateStr) return Number.MAX_SAFE_INTEGER;
+  const trimmed = dateStr.trim();
+
+  let year: number | undefined;
+  let month: number | undefined;
+  let day: number | undefined;
+
+  const ymdMatch = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  const dmyMatch = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+
+  if (ymdMatch) {
+    year = Number(ymdMatch[1]);
+    month = Number(ymdMatch[2]);
+    day = Number(ymdMatch[3]);
+  } else if (dmyMatch) {
+    day = Number(dmyMatch[1]);
+    month = Number(dmyMatch[2]);
+    year = Number(dmyMatch[3]);
+  } else {
+    const parsed = Date.parse(trimmed);
+    if (!Number.isNaN(parsed)) return parsed;
+    return Number.MAX_SAFE_INTEGER;
+  }
+
+  let hour = 0;
+  let minute = 0;
+  if (timeStr) {
+    const timeMatch = timeStr.trim().match(/(\d{1,2})[:.](\d{2})/);
+    if (timeMatch) {
+      hour = Number(timeMatch[1]);
+      minute = Number(timeMatch[2]);
+    }
+  }
+
+  return new Date(year, month - 1, day, hour, minute).getTime();
+};
+
 export default function KendaraanDinasPage() {
   const [formData, setFormData] = useState<VehicleRequest>(INITIAL_STATE);
   const [requests, setRequests] = useState<VehicleRequest[]>([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
   const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'success' as 'success' | 'error' });
 
   const fetchRequests = async () => {
@@ -98,12 +139,39 @@ export default function KendaraanDinasPage() {
     try {
       const data = await googleSheetsService.getVehicleRequests();
       setRequests(data);
+      setPage(0);
     } catch (error) {
       console.error('Failed to fetch requests', error);
     } finally {
       setFetching(false);
     }
   };
+
+  const sortedRequests = useMemo(() => {
+    return [...requests].sort((a, b) => {
+      const startDiff =
+        parseDateTimeMs(a.tanggalpeminjaman, a.jammulaipeminjaman) -
+        parseDateTimeMs(b.tanggalpeminjaman, b.jammulaipeminjaman);
+      if (startDiff !== 0) return startDiff;
+      return (
+        parseDateTimeMs(a.tanggalkembali, a.estimasijamkembali) -
+        parseDateTimeMs(b.tanggalkembali, b.estimasijamkembali)
+      );
+    });
+  }, [requests]);
+
+  const totalItems = sortedRequests.length;
+  const totalPages = rowsPerPage === -1 ? 1 : Math.max(1, Math.ceil(totalItems / rowsPerPage));
+  const safePage = Math.min(page, totalPages - 1);
+
+  const paginatedRequests = useMemo(() => {
+    if (rowsPerPage === -1) return sortedRequests;
+    const start = safePage * rowsPerPage;
+    return sortedRequests.slice(start, start + rowsPerPage);
+  }, [sortedRequests, safePage, rowsPerPage]);
+
+  const startItem = totalItems === 0 ? 0 : (rowsPerPage === -1 ? 1 : safePage * rowsPerPage + 1);
+  const endItem = rowsPerPage === -1 ? totalItems : Math.min((safePage + 1) * rowsPerPage, totalItems);
 
   useEffect(() => {
     fetchRequests();
@@ -412,8 +480,11 @@ export default function KendaraanDinasPage() {
                   </TableCell>
                 </TableRow>
               ) : (
-                [...requests].reverse().slice(0, 10).map((row, index) => (
-                  <TableRow key={index} hover>
+                paginatedRequests.map((row, index) => (
+                  <TableRow
+                    key={`${row.namapemohon}-${row.tanggalpeminjaman}-${row.jammulaipeminjaman}-${startItem + index}`}
+                    hover
+                  >
                     <TableCell sx={{ fontWeight: 600 }}>{row.namapemohon}</TableCell>
                     <TableCell sx={{ fontSize: '0.85rem' }}>{row.unitkerja}</TableCell>
                     <TableCell>
@@ -433,6 +504,78 @@ export default function KendaraanDinasPage() {
               )}
             </TableBody>
           </Table>
+
+          {totalItems > 0 && (
+            <Box
+              sx={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 2,
+                px: 2.5,
+                py: 1.5,
+                borderTop: '1px solid #eef2f6',
+                backgroundColor: '#f8fafc',
+              }}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
+                <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.82rem' }}>
+                  Menampilkan <strong>{startItem}–{endItem}</strong> dari <strong>{totalItems}</strong> peminjaman
+                </Typography>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.82rem' }}>
+                    Tampilkan:
+                  </Typography>
+                  <TextField
+                    select
+                    size="small"
+                    value={rowsPerPage}
+                    onChange={(e) => {
+                      setRowsPerPage(Number(e.target.value));
+                      setPage(0);
+                    }}
+                    sx={{
+                      minWidth: 90,
+                      '& .MuiSelect-select': { py: 0.5, fontSize: '0.82rem' },
+                      backgroundColor: '#fff',
+                    }}
+                  >
+                    <MenuItem value={10}>10</MenuItem>
+                    <MenuItem value={25}>25</MenuItem>
+                    <MenuItem value={50}>50</MenuItem>
+                    <MenuItem value={-1}>Semua</MenuItem>
+                  </TextField>
+                </Box>
+              </Box>
+
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<NavigateBeforeIcon />}
+                  disabled={safePage === 0 || rowsPerPage === -1}
+                  onClick={() => setPage(prev => Math.max(0, prev - 1))}
+                  sx={{ textTransform: 'none', fontWeight: 600 }}
+                >
+                  Sebelumnya
+                </Button>
+                <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.82rem', px: 1 }}>
+                  Halaman {safePage + 1} / {totalPages}
+                </Typography>
+                <Button
+                  variant="contained"
+                  size="small"
+                  endIcon={<NavigateNextIcon />}
+                  disabled={safePage >= totalPages - 1 || rowsPerPage === -1}
+                  onClick={() => setPage(prev => Math.min(totalPages - 1, prev + 1))}
+                  sx={{ textTransform: 'none', fontWeight: 600 }}
+                >
+                  Next
+                </Button>
+              </Box>
+            </Box>
+          )}
         </TableContainer>
       </Box>
 
