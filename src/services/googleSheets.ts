@@ -5,6 +5,7 @@ const PERENCANAAN_SHEET_URL = 'https://script.google.com/macros/s/AKfycbw9y_qL1Q
 const PRAHUM_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzWw1NkcVO3zAxGJ2juRJQlvglYvqbI9Ap_Av557P_XkAb9vY2xPROb-CcEEj0WI7xL/exec';
 const PUSTAKAWAN_SHEET_URL = 'https://script.google.com/macros/s/AKfycbw8y4lopbkmn_pptqOMmt7TpxojiQ0HRsdlxgFX_gT7dR99eviOPH9eXSFTg03YxLAcLg/exec';
 const HIBAH_SHEET_URL = 'https://script.google.com/macros/s/AKfycbyCqebC4SUOJVO94egU-Uz0INl-dtFCndvdBaHCDCNlkgrTGUZ7HdExYfOxUZXJvFaOvA/exec';
+const DOKUMEN_SHEET_URL = import.meta.env.VITE_DOKUMEN_SHEET_URL || 'https://script.google.com/macros/s/AKfycbxmAB12mZtGTlySB7L2mJBKKWuclGBJBt9u26S1DuOVvQAI-schNtgaBmOTVn8jLKRB/exec';
 
 // Risiko sheet - uses Google Visualization API directly
 const RISIKO_SHEET_ID = '1KZHet5j0RvmDdDoP-7eIiwBynu-gLzXZDBEqFfIFN1Q';
@@ -30,6 +31,14 @@ export interface PustakawanData {
 export interface PerencanaanData {
   id: number;
   tahun: string;
+  url: string;
+}
+
+export interface DokumenData {
+  rowIndex: number;
+  judul: string;
+  tahun: string;
+  tag: string;
   url: string;
 }
 
@@ -868,5 +877,68 @@ export const googleSheetsService = {
       console.error('Error fetching risk data:', err);
       return [];
     }
+  },
+
+  isDokumenConfigured(): boolean {
+    return Boolean(DOKUMEN_SHEET_URL && DOKUMEN_SHEET_URL.startsWith('https://'));
+  },
+
+  async fetchDokumenData(): Promise<DokumenData[]> {
+    if (!this.isDokumenConfigured()) {
+      return [];
+    }
+    const cacheBuster = `&t=${Date.now()}`;
+    const resp = await fetch(`${DOKUMEN_SHEET_URL}?action=getDokumen${cacheBuster}`);
+    if (!resp.ok) {
+      throw new Error(`HTTP ${resp.status}: Gagal memuat data dokumen`);
+    }
+    const json = await resp.json();
+    if (json && json.status === 'error') {
+      throw new Error(json.message || 'Gagal membaca sheet dokumens');
+    }
+    const rows = Array.isArray(json) ? json : (json.data || []);
+    return rows.map((item: any, idx: number) => ({
+      rowIndex: Number(item.rowIndex || idx + 2),
+      judul: (item.judul || '').toString().trim(),
+      tahun: (item.tahun || '').toString().trim(),
+      tag: (item.tag || '').toString().trim(),
+      url: (item.url || '').toString().trim(),
+    }));
+  },
+
+  async addDokumenRow(item: Omit<DokumenData, 'rowIndex'>): Promise<void> {
+    if (!this.isDokumenConfigured()) {
+      throw new Error('URL Google Apps Script Dokumen belum dikonfigurasi.');
+    }
+    await fetch(DOKUMEN_SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'addDokumen', ...item }),
+    });
+  },
+
+  async updateDokumenRow(item: DokumenData): Promise<void> {
+    if (!this.isDokumenConfigured()) {
+      throw new Error('URL Google Apps Script Dokumen belum dikonfigurasi.');
+    }
+    await fetch(DOKUMEN_SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'updateDokumen', ...item }),
+    });
+  },
+
+  async deleteDokumenRow(rowIndex: number): Promise<void> {
+    if (!this.isDokumenConfigured()) {
+      throw new Error('URL Google Apps Script Dokumen belum dikonfigurasi.');
+    }
+    await fetch(DOKUMEN_SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'deleteDokumen', rowIndex }),
+    });
   },
 };

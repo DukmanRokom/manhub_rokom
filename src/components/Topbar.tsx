@@ -25,6 +25,7 @@ const DRAWER_WIDTH = 260;
 
 const pageTitles: Record<string, string> = {
   '/': 'Dashboard',
+  '/dokumen': 'Dokumen',
   '/kehadiran/rekap': 'Rekap Absensi',
   '/kehadiran/lembur': 'Pengajuan Lembur',
   '/keuangan/realisasi': 'Realisasi Anggaran',

@@ -24,6 +24,7 @@ import UsulanRevisiPage from './pages/UsulanRevisiPage';
 import HibahPage from './pages/HibahPage';
 import DiagnosticPage from './pages/DiagnosticPage';
 import ProfilRisikoPage from './pages/ProfilRisikoPage';
+import DokumenPage from './pages/DokumenPage';
 import { AuthProvider } from './contexts/AuthContext';
 
 function App() {
@@ -35,6 +36,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Layout />}>
               <Route index element={<Dashboard />} />
+              <Route path="dokumen" element={<DokumenPage />} />
               <Route path="kehadiran/rekap" element={<RekapAbsensiPage />} />
               <Route path="kehadiran/lembur" element={<LemburPage />} />
               <Route path="keuangan/realisasi" element={<RealisasiAnggaranPage />} />

@@ -14,6 +14,7 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import GroupsIcon from '@mui/icons-material/Groups';
 import SecurityIcon from '@mui/icons-material/Security';
+import FolderSpecialIcon from '@mui/icons-material/FolderSpecial';
 import { SvgIconComponent } from '@mui/icons-material';
 
 export interface NavItem {
@@ -21,6 +22,7 @@ export interface NavItem {
   path?: string;
   icon: SvgIconComponent;
   children?: NavItem[];
+  requiresAuth?: boolean;
 }
 
 export const navItems: NavItem[] = [
@@ -28,6 +30,12 @@ export const navItems: NavItem[] = [
     label: 'Dashboard',
     path: '/',
     icon: DashboardIcon,
+  },
+  {
+    label: 'Dokumen',
+    path: '/dokumen',
+    icon: FolderSpecialIcon,
+    requiresAuth: true,
   },
   {
     label: 'BMN & Kerumahtanggaan',

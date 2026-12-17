@@ -16,6 +16,7 @@ import ExpandMore from '@mui/icons-material/ExpandMore';
 import HubIcon from '@mui/icons-material/Hub';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { navItems, NavItem } from '../config/navConfig';
+import { useAuth } from '../contexts/AuthContext';
 
 const DRAWER_WIDTH = 260;
 
@@ -89,6 +90,8 @@ function NavItemComponent({ item, depth = 0 }: { item: NavItem; depth?: number }
 export default function Sidebar({ open, onClose }: SidebarProps) {
   const muiTheme = useMuiTheme();
   const isMobile = useMediaQuery(muiTheme.breakpoints.down('md'));
+  const { isLoggedIn } = useAuth();
+  const visibleNavItems = navItems.filter(item => !item.requiresAuth || isLoggedIn);
 
   const drawerContent = (
     <Box
@@ -156,7 +159,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
       {/* Menu */}
       <Box sx={{ flex: 1, overflowY: 'auto', py: 1.5 }}>
         <List disablePadding>
-          {navItems.map(item => (
+          {visibleNavItems.map(item => (
             <NavItemComponent key={item.label} item={item} />
           ))}
         </List>
