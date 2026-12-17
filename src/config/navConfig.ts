@@ -32,12 +32,6 @@ export const navItems: NavItem[] = [
     icon: DashboardIcon,
   },
   {
-    label: 'Dokumen',
-    path: '/dokumen',
-    icon: FolderSpecialIcon,
-    requiresAuth: true,
-  },
-  {
     label: 'BMN & Kerumahtanggaan',
     icon: HomeWorkIcon,
     children: [
@@ -89,5 +83,11 @@ export const navItems: NavItem[] = [
       { label: 'Usulan Revisi', path: '/perencanaan/revisi', icon: AssignmentIcon },
       { label: 'Usulan Hibah', path: '/perencanaan/hibah', icon: AssignmentIcon },
     ],
+  },
+  {
+    label: 'Dokumen',
+    path: '/dokumen',
+    icon: FolderSpecialIcon,
+    requiresAuth: true,
   },
 ];
