@@ -371,13 +371,12 @@ export default function AtkPage() {
                   <TableCell sx={{ fontWeight: 700 }}>Barang</TableCell>
                   <TableCell sx={{ fontWeight: 700 }} align="center">Qty</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Pemohon</TableCell>
-                  <TableCell sx={{ fontWeight: 700 }}>Waktu</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={4} align="center" sx={{ py: 4, border: 0 }}>
+                    <TableCell colSpan={3} align="center" sx={{ py: 4, border: 0 }}>
                       <TetrisLoading
                         size="sm"
                         title="Sinkronisasi Permintaan ATK..."
@@ -386,7 +385,7 @@ export default function AtkPage() {
                     </TableCell>
                   </TableRow>
                 ) : requests.length === 0 ? (
-                  <TableRow><TableCell colSpan={4} align="center" sx={{ py: 4 }}>Belum ada riwayat.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={3} align="center" sx={{ py: 4 }}>Belum ada riwayat.</TableCell></TableRow>
                 ) : (
                   [...requests].reverse().slice(0, 10).map((req, i) => (
                     <TableRow key={i} hover>
@@ -401,11 +400,6 @@ export default function AtkPage() {
                       <TableCell>
                         <Typography variant="body2" sx={{ fontWeight: 600 }}>{req.namapemohon}</Typography>
                         <Typography variant="caption" color="text.secondary">{req.unitkerja}</Typography>
-                      </TableCell>
-                      <TableCell>
-                        <Typography variant="caption" color="text.secondary">
-                          {req.timestamp?.toString().split('T')[0] || '-'}
-                        </Typography>
                       </TableCell>
                     </TableRow>
                   ))
