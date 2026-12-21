@@ -27,10 +27,14 @@ import EventIcon from '@mui/icons-material/Event';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import GroupsIcon from '@mui/icons-material/Groups';
 import SendIcon from '@mui/icons-material/Send';
+import FolderIcon from '@mui/icons-material/Folder';
+import { useAuth } from '../contexts/AuthContext';
 import { googleSheetsService, RoomBooking } from '../services/googleSheets';
 import TetrisLoading from '../components/TetrisLoading';
 import TablePaginationBar from '../components/TablePaginationBar';
 import { parseDateTimeMs } from '../utils/format';
+
+const SPREADSHEET_URL = 'https://docs.google.com/spreadsheets/d/1FrxJ4ajv90hLhyxRO-sp3m3oXFZJUMElYd7Ax4Suixg/edit?usp=sharing';
 
 const RUANGAN_LIST = [
   { id: 'ruang_rapat_A', name: 'Ruang Rapat A', capacity: '10 Orang', color: '#1a73e8' },
@@ -86,6 +90,7 @@ const INITIAL_FORM_STATE: RoomBooking = {
 };
 
 export default function RuangRapatPage() {
+  const { isLoggedIn } = useAuth();
   const [bookings, setBookings] = useState<RoomBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -218,15 +223,30 @@ export default function RuangRapatPage() {
             </Typography>
           </Box>
         </Box>
-        <Button
-          variant="outlined"
-          startIcon={loading ? <CircularProgress size={16} /> : <RefreshIcon />}
-          onClick={fetchBookings}
-          disabled={loading}
-          sx={{ borderRadius: 2 }}
-        >
-          Refresh
-        </Button>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          {isLoggedIn && (
+            <Button
+              variant="outlined"
+              href={SPREADSHEET_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Buka folder Google Drive"
+              title="Buka Spreadsheet"
+              sx={{ borderRadius: 2, minWidth: 0, px: 1.5 }}
+            >
+              <FolderIcon />
+            </Button>
+          )}
+          <Button
+            variant="outlined"
+            startIcon={loading ? <CircularProgress size={16} /> : <RefreshIcon />}
+            onClick={fetchBookings}
+            disabled={loading}
+            sx={{ borderRadius: 2 }}
+          >
+            Refresh
+          </Button>
+        </Box>
       </Box>
 
       {/* Room Status Summary Cards */}
