@@ -108,15 +108,22 @@ export default function RuangRapatPage() {
     }
   };
 
+  // Riwayat lengkap: urut terbaru -> terlama (tanggal lalu jam mulai, lalu jam selesai).
+  // Tanggal kosong/tidak valid (parseDateTimeMs mengembalikan MAX_SAFE_INTEGER) tetap ditaruh di baris paling bawah.
   const sortedBookings = useMemo(() => {
+    const MAX_MS = Number.MAX_SAFE_INTEGER;
     return [...bookings].sort((a, b) => {
-      const startDiff =
-        parseDateTimeMs(a.tanggal, a.jammulai) -
-        parseDateTimeMs(b.tanggal, b.jammulai);
+      const aStart = parseDateTimeMs(a.tanggal, a.jammulai);
+      const bStart = parseDateTimeMs(b.tanggal, b.jammulai);
+      const aInvalid = aStart >= MAX_MS;
+      const bInvalid = bStart >= MAX_MS;
+      if (aInvalid || bInvalid) return aInvalid === bInvalid ? 0 : aInvalid ? 1 : -1;
+
+      const startDiff = bStart - aStart;
       if (startDiff !== 0) return startDiff;
       return (
-        parseDateTimeMs(a.tanggal, a.jamselesai) -
-        parseDateTimeMs(b.tanggal, b.jamselesai)
+        parseDateTimeMs(b.tanggal, b.jamselesai) -
+        parseDateTimeMs(a.tanggal, a.jamselesai)
       );
     });
   }, [bookings]);
