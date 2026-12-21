@@ -109,15 +109,22 @@ export default function KendaraanDinasPage() {
     }
   };
 
+  // Urut dari tanggal pinjam terbaru -> terlama (tanggal + jam mulai pinjam, lalu estimasi kembali).
+  // Tanggal kosong/tidak valid (parseDateTimeMs mengembalikan MAX_SAFE_INTEGER) tetap di baris paling bawah.
   const sortedRequests = useMemo(() => {
+    const MAX_MS = Number.MAX_SAFE_INTEGER;
     return [...requests].sort((a, b) => {
-      const startDiff =
-        parseDateTimeMs(a.tanggalpeminjaman, a.jammulaipeminjaman) -
-        parseDateTimeMs(b.tanggalpeminjaman, b.jammulaipeminjaman);
+      const aStart = parseDateTimeMs(a.tanggalpeminjaman, a.jammulaipeminjaman);
+      const bStart = parseDateTimeMs(b.tanggalpeminjaman, b.jammulaipeminjaman);
+      const aInvalid = aStart >= MAX_MS;
+      const bInvalid = bStart >= MAX_MS;
+      if (aInvalid || bInvalid) return aInvalid === bInvalid ? 0 : aInvalid ? 1 : -1;
+
+      const startDiff = bStart - aStart;
       if (startDiff !== 0) return startDiff;
       return (
-        parseDateTimeMs(a.tanggalkembali, a.estimasijamkembali) -
-        parseDateTimeMs(b.tanggalkembali, b.estimasijamkembali)
+        parseDateTimeMs(b.tanggalkembali, b.estimasijamkembali) -
+        parseDateTimeMs(a.tanggalkembali, a.estimasijamkembali)
       );
     });
   }, [requests]);
