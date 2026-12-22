@@ -31,6 +31,10 @@ export default function LemburPage() {
       {/* Action Button */}
       <Box sx={{ mb: 4 }}>
         <Button
+          component="a"
+          href="https://docs.google.com/forms/d/e/1FAIpQLScppZAAlrHJI9I-KkcqZ6LkmeGjfAHLquIN8Z8KWGTV-nXoDg/viewform"
+          target="_blank"
+          rel="noopener noreferrer"
           variant="contained"
           startIcon={<OpenInNewIcon />}
           sx={{
@@ -40,7 +44,6 @@ export default function LemburPage() {
             fontSize: '1rem',
             mb: 3
           }}
-          onClick={() => window.open('https://docs.google.com/forms/d/e/1FAIpQLScppZAAlrHJI9I-KkcqZ6LkmeGjfAHLquIN8Z8KWGTV-nXoDg/viewform', '_blank')}
         >
           Buka Form Pengajuan Lembur
         </Button>
